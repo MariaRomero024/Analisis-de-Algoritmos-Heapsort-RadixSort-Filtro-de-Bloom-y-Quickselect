@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Análisis de Algoritmos</title>
+<meta name="claude:search" content="Presentación interactiva de cuatro algoritmos (Heapsort, Radix Sort, Filtro de Bloom y Quickselect): animación paso a paso junto al código en Python con botón de copiar, y al final de cada algoritmo un caso real desarrollado. Modo oscuro 16:9 con navegación por botones y flechas del teclado.">
+<style>
+:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#080d1a;color:#eef2ff;font-family:system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap;padding:1.2vh 2vw}
+h1{margin:0;font-size:clamp(20px,2.6vw,46px);font-weight:800}
+.tag{display:inline-block;border:1px solid #38bdf8;color:#7dd3fc;border-radius:99px;padding:.15em .8em;margin-left:.6em;font-size:clamp(13px,1.2vw,22px)}
+#dots{display:flex;gap:.6em}#dots i{width:.9em;height:.9em;border-radius:50%;background:#334155;cursor:pointer}#dots i.on{background:#38bdf8}
+#wrap{flex:1;min-height:0;display:flex}
+#fit{position:relative}
+#stage{position:absolute;left:0;top:0;width:1000px;height:450px;transform-origin:0 0;background:#0f172a;border-radius:18px;overflow:hidden;border:1px solid #1e293b}
+#cap{margin:1.2vh 2vw 0;padding:1vh 1.5vw;background:#111c33;border-left:6px solid #38bdf8;border-radius:10px;display:flex;gap:1.2em;align-items:center;min-height:5.5em}
+#cnt{color:#94a3b8;font-size:clamp(14px,1.2vw,22px);white-space:nowrap}
+#txt{margin:0;font-size:clamp(18px,1.8vw,34px);line-height:1.3}
+nav{display:flex;justify-content:center;gap:1.5vw;padding:1.4vh 2vw}
+button{font:700 clamp(18px,1.8vw,32px) system-ui,sans-serif;padding:.55em 1.5em;border-radius:14px;border:2px solid #38bdf8;background:#0f172a;color:#e0f2fe;cursor:pointer}
+button:hover{background:#12304a}button:focus-visible{outline:3px solid #facc15}
+#nx{background:#0ea5e9;color:#04202e}#nx:hover{background:#38bdf8}
+.el{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform .8s cubic-bezier(.45,0,.2,1),background .45s,border-color .45s,color .45s,opacity .45s,box-shadow .45s}
+.nt .el,.nt .edge{transition:none!important}
+.hid{opacity:0}
+.node,.hc,.cell,.qc,.chip,.grp{background:#1e293b;border:3px solid #475569;color:#eef2ff}
+.node{width:56px;height:56px;border-radius:50%;font-size:22px}
+.hc{width:80px;height:56px;border-radius:10px;font-size:24px}
+.cell{width:70px;height:70px;border-radius:12px;font-size:28px}
+.qc{width:96px;height:64px;border-radius:12px;font-size:30px}
+.chip{width:76px;height:28px;border-radius:7px;border-width:2px;font:700 17px ui-monospace,Consolas,monospace}
+.grp{height:30px;border-width:2px;border-radius:15px;font-size:16px}
+#g1{width:326px}#g2{width:96px}#g3{width:441px}
+.hl{background:#facc15;color:#111;border-color:#fde68a;box-shadow:0 0 20px #facc15aa}
+.sw,.piv{background:#fb923c;color:#111;border-color:#fed7aa;box-shadow:0 0 20px #fb923caa}
+.ok{background:#16a34a;color:#fff;border-color:#86efac;box-shadow:0 0 20px #22c55e99}
+.lo{background:#2563eb;border-color:#93c5fd}
+.hi{background:#7c3aed;border-color:#c4b5fd}
+.out{opacity:.18;text-decoration:line-through}
+.on{background:#0ea5e9;border-color:#7dd3fc;color:#04202e}
+.pop{animation:pop .8s}@keyframes pop{0%{box-shadow:0 0 0 0 #22d3ee}50%{box-shadow:0 0 0 16px #22d3ee66}100%{box-shadow:0 0 0 0 #22d3ee00}}
+.probe{box-shadow:0 0 0 4px #facc15,0 0 24px #facc15}
+.bad{background:#7f1d1d;border-color:#ef4444;box-shadow:0 0 0 4px #ef4444,0 0 24px #ef4444}
+.edge{stroke:#64748b;stroke-width:3;transition:opacity .5s}.edge.dim{opacity:.12}
+.lab{width:1000px;top:16px;font-size:26px;color:#7dd3fc}
+.slot{position:absolute;top:70px;width:84px;height:40px;border:2px dashed #334155;border-radius:8px}
+.bk{position:absolute;top:190px;width:90px;height:250px;border:2px solid #334155;border-top:none;border-radius:0 0 10px 10px;background:#111a2e}
+.bk i{display:block;text-align:center;font:700 20px system-ui,sans-serif;color:#94a3b8;padding:6px 0}
+.chip span{border-radius:3px;padding:0 1px}.dg{background:#facc15;color:#111}.z{opacity:.3}
+.idx{position:absolute;width:70px;text-align:center;color:#94a3b8;font:600 18px system-ui,sans-serif}
+.sl{position:absolute;color:#64748b;font:600 16px system-ui,sans-serif}
+.sb{position:absolute;text-align:center;font:600 21px ui-monospace,Consolas,monospace;color:#7dd3fc}
+.op{width:180px;height:56px;border-radius:12px;font-size:17px;border:2px solid #0000}.ins{background:#0369a1}.qry{background:#a16207}
+.cl{display:block;width:575px;height:56px;padding:6px 12px;line-height:1.3;font-size:16px;font-weight:600;text-align:center;background:#1e293b;border-radius:12px}
+.ptr{display:block;width:70px;text-align:center;color:#facc15;font-size:20px;line-height:1.1}
+.al{width:720px;height:56px;border-radius:14px;font-size:30px}.no{background:#b91c1c}.maybe{background:#facc15;color:#111}
+.rg{width:1000px;top:70px;font-size:22px;color:#cbd5e1}
+.ban{width:780px;height:60px;border-radius:14px;font-size:28px}
+.cv{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;background:radial-gradient(circle at 50% 30%,#1e3a8a55,transparent 60%)}
+.cv h2{font-size:68px;margin:0}.cv .c{font-size:46px;color:#38bdf8;font-weight:800}.cv p{font-size:26px;color:#cbd5e1;margin:8px 0}.cv small{color:#94a3b8;font-size:19px}
+.sm{padding:26px 30px}.sm h3{margin:0 0 8px;font-size:30px}
+.tb{width:100%;border-collapse:collapse;font-size:17px}
+.tb th{color:#7dd3fc;text-align:left;border-bottom:2px solid #38bdf8;padding:10px 8px}
+.tb td{padding:15px 8px;border-bottom:1px solid #1e293b}.tb td:first-child{font-weight:800;color:#facc15;font-size:22px}
+/* ---------- LAYOUT ANIMACIÓN + CÓDIGO ---------- */
+#wrap{gap:1.3vw;padding:0 2vw;align-items:stretch;justify-content:flex-start}
+#left{flex:1.45 1 0;min-width:0;display:flex;align-items:center;justify-content:center}
+#side{flex:1 1 0;min-width:0;display:none;flex-direction:column;animation:fu .45s ease}
+@keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cb{background:#0b1222;border:1px solid #1e293b;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:0;flex:1}
+.cbh{display:flex;align-items:center;gap:.8em;padding:.5em .9em;background:#111c33;border-bottom:1px solid #1e293b;font-size:max(11px,min(.9vw,1.6vh));color:#94a3b8;flex:none}
+.cbh b{font-family:ui-monospace,Consolas,monospace;font-weight:600;flex:1}
+.dots3{display:flex;gap:.4em}.dots3 i{width:.75em;height:.75em;border-radius:50%;background:#ef4444}.dots3 i:nth-child(2){background:#facc15}.dots3 i:nth-child(3){background:#22c55e}
+.cp{font:700 max(11px,min(.9vw,1.6vh)) system-ui,sans-serif;padding:.35em .9em;border-radius:10px;border:2px solid #38bdf8;background:#0f172a;color:#e0f2fe;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.cp.done{background:#16a34a;border-color:#86efac;color:#fff}
+.code{margin:0;padding:.6em .9em;overflow:auto;flex:1;min-height:0;font:500 max(10.5px,min(1vw,1.5vh))/1.36 ui-monospace,Consolas,"Cascadia Mono",monospace;color:#e2e8f0;tab-size:4}
+.code .k{color:#c084fc;font-weight:600}.code .k2{color:#fb923c}.code .s{color:#86efac}.code .c{color:#64748b;font-style:italic}.code .n{color:#fb923c}.code .f{color:#7dd3fc}.code .b{color:#facc15}
+.tm{flex:none;border-top:1px solid #1e293b;background:#070b15;padding:.5em .9em;font:600 max(11px,min(.9vw,1.6vh))/1.5 ui-monospace,Consolas,monospace}
+.tm .pr{color:#64748b;display:block}.tm .ou{color:#86efac}.tm .ou .c{color:#facc15;font-size:.8em;font-style:normal}
+/* ---------- PASOS FINALES: CASO REAL (dentro del stage 1000x450) ---------- */
+#rc{position:absolute;inset:0;z-index:5;padding:18px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:radial-gradient(circle at 85% 0%,#1e3a8a55,transparent 55%),#0f172a;opacity:0;pointer-events:none;transition:opacity .5s}
+#rc.show{opacity:1}
+.rcb{align-self:flex-start;background:#facc15;color:#111;font:800 15px system-ui,sans-serif;letter-spacing:.14em;border-radius:99px;padding:3px 14px}
+.rct{font-size:34px;font-weight:800;margin:0;color:#fff;line-height:1.15}
+.rcp{font-size:23px;color:#cbd5e1;margin:0;line-height:1.4}
+.rcp b{color:#facc15}
+.lbl{font-size:16px;color:#94a3b8;font-weight:800;letter-spacing:.1em;margin-top:2px}
+.rcg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.rcc2{background:#111c33;border:1px solid #1e3a5f;border-radius:16px;padding:16px 20px}
+.rcc2 .ic{font-size:56px;line-height:1}.rcc2 h4{margin:10px 0 8px;font-size:30px;color:#7dd3fc;line-height:1.2}.rcc2 p{margin:0;font-size:23px;color:#dbe4f5;line-height:1.4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row .ar{color:#64748b;font-size:22px}
+.rcc{min-width:58px;padding:7px 11px;text-align:center;border-radius:10px;background:#1e293b;border:2px solid #475569;font:700 26px ui-monospace,Consolas,monospace;color:#eef2ff}
+.rcc.g{background:#16a34a;border-color:#86efac;color:#fff}.rcc.y{background:#facc15;border-color:#fde68a;color:#111}
+.rcc.bl{background:#2563eb;border-color:#93c5fd}.rcc.pu{background:#7c3aed;border-color:#c4b5fd}.rcc.or{background:#fb923c;border-color:#fed7aa;color:#111}
+.rcc.rd{background:#7f1d1d;border-color:#ef4444}.rcc.on2{background:#0ea5e9;border-color:#7dd3fc;color:#04202e}.rcc.dm{opacity:.3}
+.rcc .z{opacity:.3}.rcc .dg{background:#facc15;color:#111;border-radius:3px;padding:0 1px}
+.rcc.big{font-size:40px;padding:8px 26px}
+.ix{display:flex;flex-direction:column;align-items:center;gap:3px}.ix small{font:600 15px system-ui,sans-serif;color:#94a3b8}
+.rl{display:flex;align-items:center;gap:12px}.rl .lbl{width:150px;margin:0;flex:none}
+.bn{border-radius:12px;padding:11px 18px;font-size:22px;font-weight:700;line-height:1.35}
+.bn.ok{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}.bn.mb{background:#422006;color:#fde68a;border:1px solid #facc15}
+.rcc.on2.y{background:#facc15;border-color:#fde68a;color:#111;box-shadow:0 0 14px #facc15aa}
+</style></head><body>
+<header><div><h1 id="ttl" style="display:inline"></h1><span id="tags"></span></div><div id="dots"></div></header>
+<div id="wrap"><div id="left"><div id="fit"><div id="stage"></div></div></div><aside id="side"></aside></div>
+<div id="cap"><span id="cnt"></span><p id="txt"></p></div>
+<nav><button id="pv">← Anterior paso</button><button id="rs">⟲ Reiniciar</button><button id="nx">Siguiente paso →</button></nav>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),NS='http://www.w3.org/2000/svg';
+let els={};
+const mk=(id,c)=>{const d=document.createElement('div');d.id=id;d.className=d.dataset.b='el '+c;stage.appendChild(d);els[id]=d};
+const add=(c,css,h)=>{const d=document.createElement('div');d.className=c;d.style.cssText=css;d.innerHTML=h;stage.appendChild(d)};
+function apply(s){for(const id in els){const e=els[id],v=s[id];
+ if(!v){e.setAttribute('class',e.dataset.b+' hid');continue}
+ e.setAttribute('class',e.dataset.b+' '+(v.c||''));
+ if(v.x!=null)e.style.transform='translate('+v.x+'px,'+v.y+'px)';
+ if(v.h!=null)e.innerHTML=v.h;else if(v.t!=null)e.textContent=v.t;
+ e.style.transitionDelay=(v.d||0)+'s'}
+ const rc=$('#rc');if(rc){if(s.rc){rc.innerHTML=s.rc;rc.classList.add('show');rc.style.animation='none';void rc.offsetWidth;rc.style.animation='fu .5s ease'}else rc.classList.remove('show')}}
+
+/* ---------- 1. HEAPSORT ---------- */
+const TX=[500,300,700,200,400],TY=[60,150,150,240,240],AX=i=>260+i*100;
+function heapB(){
+ const sv=document.createElementNS(NS,'svg');sv.setAttribute('style','position:absolute;left:0;top:0');sv.setAttribute('width',1000);sv.setAttribute('height',450);stage.appendChild(sv);
+ [[0,1],[0,2],[1,3],[1,4]].forEach(([p,c])=>{const l=document.createElementNS(NS,'line');l.setAttribute('x1',TX[p]);l.setAttribute('y1',TY[p]);l.setAttribute('x2',TX[c]);l.setAttribute('y2',TY[c]);l.setAttribute('class',l.dataset.b='edge');els['e'+c]=l;sv.appendChild(l)});
+ [4,10,3,5,1].forEach(v=>{mk('t'+v,'node');mk('a'+v,'hc')});
+ for(let i=0;i<5;i++)add('idx','left:'+(AX(i)+5)+'px;top:392px','i = '+i);
+ add('sl','left:20px;top:14px','Árbol binario');add('sl','left:20px;top:348px','Arreglo');
+}
+function heapS(){const S=[];let a=[4,10,3,5,1],dn=0;
+ const P=(t,hl=[],sw=[])=>{const o={_:t};a.forEach((v,i)=>{const c=i>=5-dn?'ok':sw.includes(i)?'sw':hl.includes(i)?'hl':'';o['t'+v]={x:TX[i]-28,y:TY[i]-28,c,t:v};o['a'+v]={x:AX(i),y:330,c,t:v}});for(let c=1;c<5;c++)o['e'+c]={c:c>=5-dn?'dim':''};S.push(o)};
+ P('Arreglo [4, 10, 3, 5, 1] y su árbol binario. Los hijos de i están en 2i+1 y 2i+2.');
+ P('Construimos el Max-Heap desde el último padre: 10 ya es mayor que sus hijos 5 y 1.',[1,3,4]);
+ const hf=(i,n)=>{for(;;){const l=2*i+1,r=l+1;
+  if(l>=n){P(a[i]+' es una hoja: ya está en su lugar.',[i]);return}
+  let m=i;if(a[l]>a[m])m=l;if(r<n&&a[r]>a[m])m=r;
+  const tri=[i,l,...(r<n?[r]:[])];
+  P('Comparamos '+tri.map(x=>a[x]).join(', ')+': el mayor es '+a[m]+'.',tri);
+  if(m==i){P(a[i]+' ya es mayor que sus hijos: no hay intercambio.',[i]);return}
+  [a[i],a[m]]=[a[m],a[i]];P('Intercambiamos '+a[m]+' ↔ '+a[i]+'.',[],[i,m]);i=m}};
+ hf(0,5);P('Max-Heap listo: ['+a.join(', ')+']. La raíz es el mayor.');
+ for(let n=5;n>1;n--){[a[0],a[n-1]]=[a[n-1],a[0]];dn++;P('Intercambiamos la raíz '+a[n-1]+' con el último ('+a[0]+'): '+a[n-1]+' queda ordenado y bloqueado en verde.',[],[0]);if(n>2)hf(0,n-1)}
+ dn=5;P('¡Listo! Arreglo ordenado: ['+a.join(', ')+'].');return S}
+
+/* ---------- 2. RADIX SORT ---------- */
+const RV=[170,45,75,90,802,24,2,66];
+function radB(){for(let i=0;i<8;i++)add('slot','left:'+(100+i*100)+'px','');for(let b=0;b<10;b++)add('bk','left:'+(50+b*92)+'px','<i>'+b+'</i>');mk('lab','lab');RV.forEach(v=>mk('r'+v,'chip'))}
+function radS(){const S=[],N=['Unidades','Decenas','Centenas'];let a=[...RV];
+ const P=(arr,p,mode,t,cl='')=>{const o={_:t},cnt=Array(10).fill(0),bk=mode=='bk';if(p>=0)o.lab={t:'Pasada '+(p+1)+' de 3: '+N[p]};
+  arr.forEach((v,i)=>{const d=Math.floor(v/10**p)%10,s=String(v).padStart(3,'0');
+   const h=[...s].map((ch,j)=>j==2-p?'<span class="dg">'+ch+'</span>':v<10**(2-j)?'<span class="z">'+ch+'</span>':ch).join('');
+   o['r'+v]={x:bk?57+d*92:104+i*100,y:bk?236+cnt[d]++*31:76,h,c:cl,d:i*.1}});S.push(o)};
+ P(a,-1,'row','Arreglo inicial [170, 45, 75, 90, 802, 24, 2, 66]. Ordenamos dígito a dígito, sin comparar números.');
+ for(let p=0;p<3;p++){
+  P(a,p,'row','Pasada '+(p+1)+': solo importa el dígito de las '+N[p].toLowerCase()+' (resaltado).');
+  P(a,p,'bk','Repartimos cada número en el balde que indica su dígito, respetando el orden.');
+  a=[...Array(10).keys()].flatMap(b=>a.filter(v=>Math.floor(v/10**p)%10==b));
+  P(a,p,'row','Recogemos de balde 0 a 9: ['+a.join(', ')+'].')}
+ P(a,-1,'row','Arreglo ordenado: ['+a.join(', ')+']. Tres pasadas, cero comparaciones.','ok');return S}
+
+/* ---------- 3. FILTRO DE BLOOM ---------- */
+function bloB(){add('sb','left:0;top:14px;width:1000px','h₁(p) = letras mod 10     h₂(p) = (letras × 3) mod 10');
+ for(let i=0;i<10;i++)add('idx','left:'+(100+i*80)+'px;top:226px',i);
+ mk('w','op');mk('cl','cl');mk('p1','ptr');mk('p2','ptr');mk('al','al');for(let i=0;i<10;i++)mk('b'+i,'cell')}
+function bloS(){const S=[];let b=Array(10).fill(0);
+ const cal=w=>{const L=w.length;return L+' letras | h₁ = '+L+' mod 10 = <b>'+L%10+'</b> | h₂ = ('+L+'×3) mod 10 = '+L*3+' mod 10 = <b>'+L*3%10+'</b>'};
+ const P=(t,o={})=>{const s={_:t};b.forEach((v,i)=>{s['b'+i]={x:100+i*80,y:252,c:(v?'on ':'')+(o.pr&&o.pr.includes(i)?'probe ':'')+(o.bad&&o.bad.includes(i)?'bad ':'')+(o.nw&&o.nw.includes(i)?'pop':''),t:v}});
+  if(o.w)s.w={x:100,y:70,c:o.q?'qry':'ins',t:o.w};
+  if(o.cl)s.cl={x:295,y:70,h:o.cl};
+  if(o.pr){s.p1={x:100+o.pr[0]*80,y:170,h:'h₁<br>▼'};s.p2={x:100+o.pr[1]*80,y:328,h:'▲<br>h₂'}}
+  if(o.al)s.al={x:140,y:384,c:o.al[0],t:o.al[1]};S.push(s)};
+ P('Filtro de Bloom: 10 bits, todos en 0. Dos funciones hash eligen qué bits tocar.');
+ P('Insertar «SOL»: tiene 3 letras.',{w:'Insertar «SOL»',cl:'«SOL» tiene 3 letras'});
+ let o={w:'Insertar «SOL»',cl:cal('SOL'),pr:[3,9]};
+ P('Calculamos h₁ = 3 y h₂ = 9: esos son los bits que hay que encender.',o);
+ b[3]=b[9]=1;P('Encendemos los bits 3 y 9. «SOL» ya está en el filtro.',{...o,nw:[3,9]});
+ o={w:'Insertar «LUNA»',cl:cal('LUNA'),pr:[4,2]};
+ P('Insertar «LUNA» (4 letras): h₁ = 4 y h₂ = 12 mod 10 = 2.',o);
+ b[4]=b[2]=1;P('Encendemos los bits 4 y 2. Ahora hay cuatro bits en 1.',{...o,nw:[4,2]});
+ o={w:'Consultar «PERRO»',q:1,cl:cal('PERRO'),pr:[5,5],bad:[5]};
+ P('Consultar «PERRO» (5 letras): h₁ = 5 y h₂ = 15 mod 10 = 5. El bit 5 vale 0.',o);
+ P('Basta un solo 0 para estar seguros: «PERRO» nunca fue insertado.',{...o,al:['no','Definitivamente NO está']});
+ o={w:'Consultar «CASA»',q:1,cl:cal('CASA'),pr:[4,2]};
+ P('Consultar «CASA» (4 letras): h₁ = 4 y h₂ = 2. Ambos bits valen 1.',o);
+ P('«CASA» nunca se insertó: los bits 4 y 2 los encendió «LUNA». Es un falso positivo.',{...o,al:['maybe','Probablemente SÍ está (Falso Positivo)']});return S}
+
+/* ---------- 4. QUICKSELECT ---------- */
+function quB(){add('sb','left:0;top:14px;width:1000px','Objetivo: 3.º elemento más pequeño, índice k = 2');
+ for(let i=0;i<8;i++)add('idx','left:'+(50+i*115+13)+'px;top:222px','i = '+i);
+ mk('rg','rg');['g1','g2','g3'].forEach(g=>mk(g,'grp'));mk('ban','ban');[7,2,1,6,8,5,3,4].forEach(v=>mk('q'+v,'qc'))}
+function quS(){const QI={7:0,2:1,1:2,6:3,8:4,5:5,3:6,4:7},QP={2:0,1:1,3:2,4:3,7:4,6:5,8:6,5:7};
+ const lo={2:'lo',1:'lo',3:'lo'},hi={7:'hi',6:'hi',8:'hi',5:'hi'},OUT={4:'out',7:'out',6:'out',8:'out',5:'out'};
+ const q=(P,C,t,x)=>{const o={_:t,...x};for(const v in P)o['q'+v]={x:50+P[v]*115,y:150,c:C[v]||'',t:v};return o};
+ const R0={rg:{t:'Subarreglo activo: [7, 2, 1, 6, 8, 5, 3, 4]'}},R1={rg:{t:'Subarreglo activo: [2, 1, 3]'}};
+ return[
+  q(QI,{},'Buscamos el 3.º más pequeño: en el arreglo ordenado estaría en el índice k = 2.',R0),
+  q(QI,{4:'piv'},'Elegimos como pivote el último elemento: 4.',R0),
+  q(QI,{...lo,...hi,4:'piv'},'Comparamos cada elemento con 4: menores en azul, mayores en morado.',R0),
+  q(QP,{...lo,...hi,4:'piv'},'Partición: menores [2, 1, 3] | pivote [4] en el índice 3 | mayores [7, 6, 8, 5].',{...R0,g1:{t:'menores < 4',c:'lo',x:50,y:262},g2:{t:'pivote',c:'piv',x:395,y:262},g3:{t:'mayores > 4',c:'hi',x:510,y:262}}),
+  q(QP,{...lo,...OUT},'k = 2 < 3: la respuesta está a la izquierda. Descartamos [4, 7, 6, 8, 5].',R1),
+  q(QP,{...OUT,3:'piv'},'Repetimos en [2, 1, 3]: el nuevo pivote es 3 (el último).',R1),
+  q(QP,{...OUT,2:'lo',1:'lo',3:'piv'},'2 y 1 son menores que 3, así que el pivote queda en el índice 2.',R1),
+  q(QP,{...OUT,2:'lo',1:'lo',3:'ok'},'El pivote quedó en el índice 2, igual a k. ¡Encontrado! Respuesta = 3.',{...R1,ban:{x:110,y:340,c:'ok',t:'¡Encontrado! Respuesta = 3'}})]}
+
+/* ---------- DIAPOSITIVAS ---------- */
+const SL=[
+ {n:'Portada',tag:[],html:'<div class="cv"><h2>Análisis de Algoritmos</h2><p>Heapsort, Radix Sort, Filtro de Bloom y Quickselect</p><small>Pulsa → o «Siguiente paso» para comenzar</small></div>',steps:[{_:'Cuatro algoritmos explicados paso a paso.'}]},
+ {n:'Heapsort — N.º 6',tag:['O(n log n) siempre','Espacio O(1)'],build:heapB,steps:heapS()},
+ {n:'Radix Sort — N.º 7',tag:['O(d · (n + b))','Sin comparaciones'],build:radB,steps:radS()},
+ {n:'Filtro de Bloom — N.º 47',tag:['O(k) insertar y consultar'],build:bloB,steps:bloS()},
+ {n:'Quickselect — N.º 30',tag:['O(n) promedio','Divide y Vencerás'],build:quB,steps:quS()},
+ {n:'Resumen',tag:[],html:'<div class="sm"><h3>Resumen comparativo</h3><table class="tb"><tr><th>N.º</th><th>Algoritmo</th><th>Complejidad</th><th>Estrategia</th><th>Detalle clave</th></tr><tr><td>6</td><td>Heapsort</td><td>O(n log n) siempre, espacio O(1)</td><td>Max-Heap y extracción de la raíz</td><td>Ordena en el sitio, no es estable</td></tr><tr><td>7</td><td>Radix Sort</td><td>O(d · (n + b))</td><td>Baldes por dígito, de unidades a centenas</td><td>Sin comparaciones</td></tr><tr><td>47</td><td>Filtro de Bloom</td><td>O(k) insertar y consultar</td><td>Bits y k funciones hash</td><td>Falsos positivos, nunca falsos negativos</td></tr><tr><td>30</td><td>Quickselect</td><td>O(n) promedio</td><td>Divide y Vencerás</td><td>Descarta la mitad que no sirve</td></tr></table></div>',steps:[{_:'Cuatro enfoques distintos: montículo, dígitos, hashing y partición.'}]}
+];
+/* ---------- CÓDIGO PYTHON (panel lateral) ---------- */
+const PYC={
+heap:{file:'heapsort.py',out:['[1, 3, 4, 5, 10]'],
+code:`def heapify(arr, n, i):
+    # Max-heap del subárbol con raíz en i (tamaño n)
+    mayor = i
+    izq = 2 * i + 1
+    der = 2 * i + 2
+    if izq < n and arr[izq] > arr[mayor]:
+        mayor = izq
+    if der < n and arr[der] > arr[mayor]:
+        mayor = der
+    if mayor != i:
+        arr[i], arr[mayor] = arr[mayor], arr[i]
+        heapify(arr, n, mayor)
+
+def heapsort(arr):
+    n = len(arr)
+    # 1) Construir el max-heap (último padre → raíz)
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+    # 2) Mover la raíz al final y reducir el heap
+    for fin in range(n - 1, 0, -1):
+        arr[0], arr[fin] = arr[fin], arr[0]
+        heapify(arr, fin, 0)
+
+datos = [4, 10, 3, 5, 1]
+heapsort(datos)
+print(datos)`},
+rad:{file:'radix_sort.py',out:['[2, 24, 45, 66, 75, 90, 170, 802]'],
+code:`def counting_sort(arr, exp):
+    # Orden estable por el dígito exp (1, 10, 100...)
+    n = len(arr)
+    salida = [0] * n
+    conteo = [0] * 10
+    for x in arr:
+        conteo[(x // exp) % 10] += 1
+    for d in range(1, 10):
+        conteo[d] += conteo[d - 1]
+    for x in reversed(arr):
+        d = (x // exp) % 10
+        conteo[d] -= 1
+        salida[conteo[d]] = x
+    return salida
+
+def radix_sort(arr):
+    exp = 1
+    while max(arr) // exp > 0:
+        arr = counting_sort(arr, exp)
+        exp *= 10
+    return arr
+
+datos = [170, 45, 75, 90, 802, 24, 2, 66]
+print(radix_sort(datos))
+# [2, 24, 45, 66, 75, 90, 170, 802]`},
+blo:{file:'bloom_filter.py',out:['False','True <span class="c">← falso positivo</span>'],
+code:`class BloomFilter:
+    def __init__(self, size=10):
+        self.size = size
+        self.bits = [0] * size
+
+    def h1(self, p):
+        return len(p) % self.size
+
+    def h2(self, p):
+        return (len(p) * 3) % self.size
+
+    def insertar(self, p):
+        self.bits[self.h1(p)] = 1
+        self.bits[self.h2(p)] = 1
+
+    def consultar(self, p):
+        a = self.bits[self.h1(p)]
+        b = self.bits[self.h2(p)]
+        return a == 1 and b == 1
+
+bloom = BloomFilter(size=10)
+bloom.insertar("SOL")
+bloom.insertar("LUNA")
+
+print(bloom.consultar("PERRO"))
+print(bloom.consultar("CASA"))`},
+qui:{file:'quickselect.py',out:['3'],
+code:`def partition(arr, lo, hi):
+    pivote = arr[hi]
+    i = lo
+    for j in range(lo, hi):
+        if arr[j] < pivote:
+            arr[i], arr[j] = arr[j], arr[i]
+            i += 1
+    arr[i], arr[hi] = arr[hi], arr[i]
+    return i
+
+def quickselect(arr, lo, hi, k):
+    if lo == hi:
+        return arr[lo]
+    p = partition(arr, lo, hi)
+    if k == p:
+        return arr[p]
+    elif k < p:
+        return quickselect(arr, lo, p - 1, k)
+    else:
+        return quickselect(arr, p + 1, hi, k)
+
+datos = [7, 2, 1, 6, 8, 5, 3, 4]
+# 3.º más pequeño -> k = 2
+print(quickselect(datos, 0, len(datos) - 1, 2))`}
+};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const RX=/(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(def|return|for|in|if|elif|else|while|class|and|not|or)\b|\b(True|False|None|self)\b|\b(print|range|len|max|reversed)(?=\()|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()|\b(BloomFilter)\b/gm;
+function hl(code){let o='',last=0,m;RX.lastIndex=0;
+ while((m=RX.exec(code))){o+=esc(code.slice(last,m.index));
+  const c=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'k2':m[5]?'b':m[6]?'n':'f';
+  o+='<span class="'+c+'">'+esc(m[0])+'</span>';last=RX.lastIndex}
+ return o+esc(code.slice(last))}
+const D3='<span class="dots3"><i></i><i></i><i></i></span>';
+function sideHTML(S){const d=PYC[S.k];
+ return '<div class="cb"><div class="cbh">'+D3+'<b>'+d.file+'</b><button class="cp" data-k="'+S.k+'">📋 Copiar código</button></div><pre class="code">'+hl(d.code)+'</pre>'
+ +'<div class="tm"><span class="pr">$ python '+d.file+'</span>'+d.out.map(l=>'<div class="ou">'+l+'</div>').join('')+'</div></div>'}
+$('#side').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const t=PYC[b.dataset.k].code;
+ const ok=()=>{b.textContent='✓ ¡Copiado!';b.classList.add('done');setTimeout(()=>{b.textContent='📋 Copiar código';b.classList.remove('done')},1800)};
+ const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){b.textContent='Pulsa Ctrl+C'}a.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();b.blur()});
+
+/* ---------- CASOS REALES: pasos finales de cada algoritmo ---------- */
+const CASES={
+heap:{items:[{ic:'⏱️',t:'Tiempo real y entornos críticos',d:'Se exige tiempo garantizado O(n log n): nunca se degrada a O(n²), así que el tiempo de respuesta es predecible.'},{ic:'💾',t:'Sistemas embebidos o con RAM muy limitada',d:'Usa espacio O(1): ordena sobre el mismo arreglo, sin reservar memoria extra.'}],ex:'Priorización de procesos en el kernel de un sistema operativo, donde no se puede reservar memoria extra.'},
+rad:{items:[{ic:'🔢',t:'Grandes volúmenes de claves de longitud fija',d:'Clasificación rápida de códigos postales, números de DNI, teléfonos o IDs numéricos.'},{ic:'🪣',t:'Cubetas en pipelines de datos (ETL)',d:'Ordenamiento por cubetas cuando no se quiere depender de comparaciones.'}],ex:'Ordenar millones de facturas numeradas en un sistema contable o bancario.'},
+blo:{items:[{ic:'🗄️',t:'NoSQL y motores LSM-tree',d:'RocksDB y Cassandra evitan leer el disco si un registro no existe: un «no» del filtro es definitivo.'},{ic:'🌐',t:'Cachés web y navegadores',d:'Comprobar rápidamente si una URL es maliciosa antes de consultar al servidor.'}],ex:'Verificar si un nombre de usuario ya está registrado en una red social con millones de cuentas, en milisegundos y con poquísima RAM.'},
+qui:{items:[{ic:'📊',t:'Mediana, cuartiles y percentiles (P95 / P99)',d:'Latencia en servidores sin tener que ordenar millones de logs.'},{ic:'🏆',t:'Selección de los «Top K»',d:'Resultados más cercanos o mejores puntajes en videojuegos y sistemas de recomendación.'}],ex:'Encontrar el salario mediano de 100,000 empleados o el 5 % de transacciones más lentas en una API.'}
+};
+const CH=(t,c)=>'<span class="rcc '+(c||'')+'">'+t+'</span>';
+const ROW=(a,c)=>'<div class="row">'+a.map(v=>CH(v,typeof c=='function'?c(v):c)).join('')+'</div>';
+const CHAIN=(a,c)=>'<div class="row">'+a.map(v=>CH(v,c)).join('<span class="ar">→</span>')+'</div>';
+const HEAD=(t,b='CASO REAL')=>'<div class="rcb">'+b+'</div><h3 class="rct">'+t+'</h3>';
+const LBL=t=>'<div class="lbl">'+t+'</div>';
+const P=t=>'<p class="rcp">'+t+'</p>';
+const BITS=(on,cl={})=>'<div class="row" style="gap:10px">'+[...Array(10).keys()].map(i=>'<div class="ix">'+CH(on.includes(i)?1:0,(on.includes(i)?'on2 ':'')+(cl[i]||''))+'<small>'+i+'</small></div>').join('')+'</div>';
+const useCases=k=>({_:'Casos reales: ¿dónde se usa este algoritmo en la práctica?',rc:HEAD('¿Dónde se usa en la vida real?','CASOS REALES')+'<div class="rcg">'+CASES[k].items.map(i=>'<div class="rcc2"><div class="ic">'+i.ic+'</div><h4>'+i.t+'</h4><p>'+i.d+'</p></div>').join('')+'</div>'});
+function radPasses(){let a=[...RV],o='';const N=['UNIDADES','DECENAS','CENTENAS'];
+ for(let p=0;p<3;p++){a=[...Array(10).keys()].flatMap(b=>a.filter(v=>Math.floor(v/10**p)%10==b));
+  o+='<div class="rl"><div class="lbl">'+(p+1)+'.ª '+N[p]+'</div>'+'<div class="row" style="gap:6px">'+a.map(v=>{const s=String(v).padStart(3,'0');
+   return CH([...s].map((ch,j)=>j==2-p?'<span class="dg">'+ch+'</span>':v<10**(2-j)?'<span class="z">'+ch+'</span>':ch).join(''),'')}).join('')+'</div></div>'}
+ return o}
+const CASESTEPS={
+heap:[useCases('heap'),
+ {_:'Ejercicio real: el kernel debe ordenar 5 procesos por prioridad sin reservar memoria extra.',rc:HEAD('Kernel de un sistema operativo: prioridad de procesos')+P(CASES.heap.ex)+LBL('PRIORIDAD DE CADA PROCESO')+ROW(['P1 · 4','P2 · 10','P3 · 3','P4 · 5','P5 · 1'])+P('El planificador necesita el orden de atención con <b>tiempo garantizado</b> y trabajando sobre el <b>mismo arreglo</b> (espacio O(1)).')},
+ {_:'Primero se construye un Max-Heap sobre el mismo arreglo: la raíz es el proceso más urgente.',rc:HEAD('Se construye un Max-Heap en el mismo arreglo')+LBL('ARREGLO ORIGINAL (prioridades)')+ROW([4,10,3,5,1])+'<div class="ar" style="font-size:22px;color:#7dd3fc">↓ heapify, sin copiar nada a otra memoria</div>'+LBL('MAX-HEAP')+ROW([10,5,3,4,1],v=>v==10?'y':'')+P('La raíz (<b>10</b>) es el proceso de mayor prioridad: sale primero.')},
+ {_:'Resultado: orden de atención 10 → 5 → 4 → 3 → 1, en O(n log n) garantizado y sin memoria extra.',rc:HEAD('Resultado: orden de atención de los procesos')+LBL('EXTRAYENDO LA RAÍZ UNA Y OTRA VEZ')+CHAIN([10,5,4,3,1],'g')+'<div class="bn ok">Cada extracción cuesta O(log n): tiempo total O(n log n) aun en el peor caso, con 0 memoria extra.</div>'}],
+rad:[useCases('rad'),
+ {_:'Ejercicio real: ordenar facturas por su número, que tiene longitud fija.',rc:HEAD('Sistema contable o bancario: facturas numeradas')+P(CASES.rad.ex)+LBL('FACTURAS (ejemplo reducido a 8 números)')+ROW(RV)+P('Todos los números tienen <b>longitud fija</b>, así que se clasifican por dígitos, <b>sin comparar</b> unas facturas con otras.')},
+ {_:'Se reparte por dígitos en tres pasadas: unidades, decenas y centenas.',rc:HEAD('Tres pasadas, un dígito por pasada')+radPasses()+P('Cada pasada reparte en cubetas 0-9 y recoge en orden. El dígito resaltado es el que se usa.')},
+ {_:'Resultado: las facturas quedan ordenadas sin una sola comparación entre ellas.',rc:HEAD('Resultado: facturas ordenadas')+LBL('ORDEN FINAL')+ROW([2,24,45,66,75,90,170,802],'g')+'<div class="bn ok">Con millones de facturas el tiempo crece de forma lineal: O(d · (n + b)), con d = número de dígitos.</div>'}],
+blo:[useCases('blo'),
+ {_:'Ejercicio real: saber si un nombre de usuario ya existe sin consultar la base de datos.',rc:HEAD('Red social: ¿ya existe este nombre de usuario?')+P(CASES.blo.ex)+LBL('FILTRO DE BLOOM (SOLO 10 BITS EN ESTE EJEMPLO)')+BITS([2,3,4,9])+P('Ya registrados: «SOL» (bits 3 y 9) y «LUNA» (bits 4 y 2). El filtro ocupa muy poca RAM.')},
+ {_:'«PERRO» cae en un bit en 0: seguro que no existe, y se responde sin tocar la base de datos.',rc:HEAD('Alguien quiere registrar «PERRO»')+BITS([2,3,4,9],{5:'rd'})+P('«PERRO» tiene 5 letras: h₁ = 5 y h₂ = 15 mod 10 = 5. El bit 5 vale <b>0</b> → definitivamente NO existe.')+'<div class="bn ok">Nombre disponible: respuesta en milisegundos, sin consultar la base de datos.</div>'},
+ {_:'«CASA» cae en bits ya encendidos: solo ahora se consulta la base de datos para confirmar.',rc:HEAD('Alguien quiere registrar «CASA»')+BITS([2,3,4,9],{4:'y',2:'y'})+P('«CASA» tiene 4 letras: h₁ = 4 y h₂ = 2. Ambos bits valen 1 → «probablemente existe».')+'<div class="bn mb">Se confirma en la base de datos: no existía (falso positivo). Nunca habrá falsos negativos.</div>'}],
+qui:[useCases('qui'),
+ {_:'Ejercicio real: encontrar la 3.ª latencia más rápida de una API sin ordenar todos los logs.',rc:HEAD('API: percentiles de latencia sin ordenar todo')+P(CASES.qui.ex)+LBL('LATENCIAS (ms) DE 8 PETICIONES')+ROW([7,2,1,6,8,5,3,4])+P('Queremos la <b>3.ª más rápida</b> (k = 2). Con millones de logs sería el mismo proceso para la mediana o el P95 / P99.')},
+ {_:'Cada partición descarta la parte donde la respuesta no puede estar.',rc:HEAD('Quickselect descarta lo que no sirve')+'<div class="rl"><div class="lbl">PIVOTE 4</div>'+ROW([2,1,3],'bl')+ROW([4],'or')+ROW([7,6,8,5],'pu dm')+'</div>'+P('k = 2 &lt; 3: la respuesta está a la izquierda; se descartan [4, 7, 6, 8, 5].')+'<div class="rl"><div class="lbl">PIVOTE 3</div>'+ROW([2,1],'bl')+ROW([3],'g')+'</div>'+P('El pivote 3 cayó en el índice 2 = k: ¡encontrado!')},
+ {_:'Resultado: la 3.ª latencia más rápida es 3 ms, sin haber ordenado todo.',rc:HEAD('Resultado: 3 ms')+'<div class="row" style="justify-content:center;margin:8px 0">'+CH('3 ms','g big')+'</div><div class="bn ok">Solo se procesó una parte de los datos: O(n) en promedio, en lugar de ordenar todo en O(n log n).</div>'}]
+};
+
+['heap','rad','blo','qui'].forEach((k,i)=>{SL[i+1].k=k;SL[i+1].steps.push(...CASESTEPS[k])});
+let si=0,st=0,cur=-1;
+$('#dots').innerHTML=SL.map((s,i)=>'<i data-i="'+i+'" title="'+s.n+'"></i>').join('');
+$('#dots').onclick=e=>{if(e.target.dataset.i){si=+e.target.dataset.i;st=0;render()}};
+function render(){const S=SL[si];let nt=false;
+ if(cur!=si){cur=si;nt=true;stage.innerHTML='';els={};if(S.html)stage.innerHTML=S.html;else S.build();
+  {const r=document.createElement('div');r.id='rc';stage.appendChild(r);const sd=$('#side');if(S.k){sd.style.display='flex';sd.innerHTML=sideHTML(S)}else sd.style.display='none';fit()}
+  $('#ttl').textContent=S.n;$('#tags').innerHTML=S.tag.map(t=>'<span class="tag">'+t+'</span>').join('');
+  [...$('#dots').children].forEach((d,i)=>d.className=i==si?'on':'')}
+ if(nt)stage.classList.add('nt');
+ const s=S.steps[st];apply(s);
+ if(nt){void stage.offsetWidth;stage.classList.remove('nt')}
+ $('#txt').textContent=s._;$('#cnt').textContent=S.steps.length>1?'Paso '+(st+1)+' / '+S.steps.length:''}
+const nx=()=>{if(st<SL[si].steps.length-1)st++;else if(si<SL.length-1){si++;st=0}render()};
+const pv=()=>{if(st>0)st--;else if(si>0){si--;st=SL[si].steps.length-1}render()};
+const rs=()=>{st=0;render()};
+[['#nx',nx],['#pv',pv],['#rs',rs]].forEach(([s,f])=>$(s).onclick=e=>{f();e.currentTarget.blur()});
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')nx();else if(e.key=='ArrowLeft')pv();else if(e.key=='r'||e.key=='R')rs()});
+function fit(){const w=$('#left'),s=Math.min(w.clientWidth/1000,w.clientHeight/450,2.4);$('#fit').style.cssText='width:'+1000*s+'px;height:'+450*s+'px';stage.style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();render();
+</script></body></html>
